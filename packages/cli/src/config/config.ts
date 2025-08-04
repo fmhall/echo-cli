@@ -456,6 +456,7 @@ export async function loadCliConfig(
     ideMode,
     ideModeFeature,
     ideClient,
+    settings,
   });
 }
 

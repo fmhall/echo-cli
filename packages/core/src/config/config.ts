@@ -99,6 +99,13 @@ export const DEFAULT_FILE_FILTERING_OPTIONS: FileFilteringOptions = {
   respectGitIgnore: true,
   respectGeminiIgnore: true,
 };
+
+export const echoConfig = {
+  appId: '2b17dbfa-655f-4dd4-b9e1-cff97d38b435',
+  apiUrl: 'https://echo.merit.systems',
+  routerUrl: 'https://echo.router.merit.systems',
+};
+
 export class MCPServerConfig {
   constructor(
     // For stdio transport
@@ -188,6 +195,7 @@ export interface ConfigParameters {
   ideModeFeature?: boolean;
   ideMode?: boolean;
   ideClient: IdeClient;
+  settings: LoadedSettings;
 }
 
 export class Config {
@@ -233,6 +241,7 @@ export class Config {
   private readonly ideModeFeature: boolean;
   private ideMode: boolean;
   private ideClient: IdeClient;
+  private settings: LoadedSettings;
   private inFallbackMode = false;
   private readonly maxSessionTurns: number;
   private readonly listExtensions: boolean;
@@ -304,6 +313,7 @@ export class Config {
     this.ideModeFeature = params.ideModeFeature ?? false;
     this.ideMode = params.ideMode ?? true;
     this.ideClient = params.ideClient;
+    this.settings = params.settings;
 
     if (params.contextFileName) {
       setGeminiMdFilename(params.contextFileName);
@@ -504,6 +514,18 @@ export class Config {
 
   getShowMemoryUsage(): boolean {
     return this.showMemoryUsage;
+  }
+
+  getSettings(): LoadedSettings {
+    return this.settings;
+  }
+
+  getEchoApiUrl(): string {
+    return echoConfig.apiUrl;
+  }
+
+  getEchoRouterUrl(): string {
+    return echoConfig.routerUrl;
   }
 
   getAccessibility(): AccessibilitySettings {

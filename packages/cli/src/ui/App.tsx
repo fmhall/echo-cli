@@ -22,6 +22,7 @@ import { useGeminiStream } from './hooks/useGeminiStream.js';
 import { useLoadingIndicator } from './hooks/useLoadingIndicator.js';
 import { useThemeCommand } from './hooks/useThemeCommand.js';
 import { useAuthCommand } from './hooks/useAuthCommand.js';
+import { useEchoAuthCommand } from './hooks/useEchoAuthCommand.js';
 import { useEditorSettings } from './hooks/useEditorSettings.js';
 import { useSlashCommandProcessor } from './hooks/slashCommandProcessor.js';
 import { useAutoAcceptIndicator } from './hooks/useAutoAcceptIndicator.js';
@@ -34,6 +35,7 @@ import { InputPrompt } from './components/InputPrompt.js';
 import { Footer } from './components/Footer.js';
 import { ThemeDialog } from './components/ThemeDialog.js';
 import { AuthDialog } from './components/AuthDialog.js';
+import { EchoAuthDialog } from './components/EchoAuthDialog.js';
 import { AuthInProgress } from './components/AuthInProgress.js';
 import { EditorSettingsDialog } from './components/EditorSettingsDialog.js';
 import { ShellConfirmationDialog } from './components/ShellConfirmationDialog.js';
@@ -149,6 +151,7 @@ const App = ({ config, settings, startupWarnings = [], version }: AppProps) => {
   const [showHelp, setShowHelp] = useState<boolean>(false);
   const [themeError, setThemeError] = useState<string | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
+
   const [editorError, setEditorError] = useState<string | null>(null);
   const [footerHeight, setFooterHeight] = useState<number>(0);
   const [corgiMode, setCorgiMode] = useState(false);
@@ -224,6 +227,9 @@ const App = ({ config, settings, startupWarnings = [], version }: AppProps) => {
     handleThemeSelect,
     handleThemeHighlight,
   } = useThemeCommand(settings, setThemeError, addItem);
+
+  const { isEchoAuthDialogOpen, openEchoAuthDialog, handleApiKeySubmit } =
+    useEchoAuthCommand(settings, setAuthError, config);
 
   const {
     isAuthDialogOpen,
@@ -477,6 +483,7 @@ const App = ({ config, settings, startupWarnings = [], version }: AppProps) => {
     setDebugMessage,
     openThemeDialog,
     openAuthDialog,
+    openEchoAuthDialog,
     openEditorDialog,
     toggleCorgiMode,
     setQuittingMessages,
@@ -903,6 +910,8 @@ const App = ({ config, settings, startupWarnings = [], version }: AppProps) => {
                 initialErrorMessage={authError}
               />
             </Box>
+          ) : isEchoAuthDialogOpen ? (
+            <EchoAuthDialog onApiKeySubmit={handleApiKeySubmit} />
           ) : isEditorDialogOpen ? (
             <Box flexDirection="column">
               {editorError && (

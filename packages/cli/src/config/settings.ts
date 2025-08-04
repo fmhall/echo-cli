@@ -67,6 +67,7 @@ export interface Settings {
   theme?: string;
   customThemes?: Record<string, CustomTheme>;
   selectedAuthType?: AuthType;
+  echoApiKey?: string;
   useExternalAuth?: boolean;
   sandbox?: boolean | string;
   coreTools?: string[];

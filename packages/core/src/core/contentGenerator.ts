@@ -45,6 +45,7 @@ export enum AuthType {
   USE_GEMINI = 'gemini-api-key',
   USE_VERTEX_AI = 'vertex-ai',
   CLOUD_SHELL = 'cloud-shell',
+  ECHO = 'echo',
 }
 
 export type ContentGeneratorConfig = {
@@ -78,6 +79,11 @@ export function createContentGeneratorConfig(
     authType === AuthType.LOGIN_WITH_GOOGLE ||
     authType === AuthType.CLOUD_SHELL
   ) {
+    return contentGeneratorConfig;
+  }
+
+  if (authType === AuthType.ECHO) {
+    contentGeneratorConfig.apiKey = config.getSettings().merged.echoApiKey;
     return contentGeneratorConfig;
   }
 
@@ -127,6 +133,19 @@ export async function createContentGenerator(
       gcConfig,
       sessionId,
     );
+  }
+
+  if (config.authType === AuthType.ECHO) {
+    const googleGenAI = new GoogleGenAI({
+      apiKey: config.apiKey === '' ? undefined : config.apiKey,
+      vertexai: config.vertexai,
+      httpOptions: {
+        ...httpOptions,
+        baseURL: gcConfig.getEchoRouterUrl(),
+      },
+    });
+
+    return googleGenAI.models;
   }
 
   if (

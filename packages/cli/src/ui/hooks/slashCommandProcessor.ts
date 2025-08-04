@@ -46,6 +46,7 @@ export const useSlashCommandProcessor = (
   onDebugMessage: (message: string) => void,
   openThemeDialog: () => void,
   openAuthDialog: () => void,
+  openEchoAuthDialog: () => void,
   openEditorDialog: () => void,
   toggleCorgiMode: () => void,
   setQuittingMessages: (message: HistoryItem[]) => void,
@@ -339,6 +340,9 @@ export const useSlashCommandProcessor = (
                     case 'auth':
                       openAuthDialog();
                       return { type: 'handled' };
+                    case 'echo':
+                      openEchoAuthDialog();
+                      return { type: 'handled' };
                     case 'theme':
                       openThemeDialog();
                       return { type: 'handled' };
@@ -464,6 +468,7 @@ export const useSlashCommandProcessor = (
       addItem,
       setShowHelp,
       openAuthDialog,
+      openEchoAuthDialog,
       commands,
       commandContext,
       addMessage,
