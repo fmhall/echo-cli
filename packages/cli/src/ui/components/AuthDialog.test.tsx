@@ -19,6 +19,7 @@ describe('AuthDialog', () => {
     originalEnv = { ...process.env };
     process.env.GEMINI_API_KEY = '';
     process.env.GEMINI_DEFAULT_AUTH_TYPE = '';
+    process.env.ECHO_API_KEY = '';
     vi.clearAllMocks();
   });
 

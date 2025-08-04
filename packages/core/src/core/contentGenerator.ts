@@ -45,12 +45,14 @@ export enum AuthType {
   USE_GEMINI = 'gemini-api-key',
   USE_VERTEX_AI = 'vertex-ai',
   CLOUD_SHELL = 'cloud-shell',
+  USE_ECHO_API_KEY = 'echo-api-key',
 }
 
 export type ContentGeneratorConfig = {
   model: string;
   apiKey?: string;
   vertexai?: boolean;
+  echo?: boolean;
   authType?: AuthType | undefined;
   proxy?: string | undefined;
 };
@@ -63,6 +65,7 @@ export function createContentGeneratorConfig(
   const googleApiKey = process.env.GOOGLE_API_KEY || undefined;
   const googleCloudProject = process.env.GOOGLE_CLOUD_PROJECT || undefined;
   const googleCloudLocation = process.env.GOOGLE_CLOUD_LOCATION || undefined;
+  const echoApiKey = process.env.ECHO_API_KEY || undefined;
 
   // Use runtime model from config if available; otherwise, fall back to parameter or default
   const effectiveModel = config.getModel() || DEFAULT_GEMINI_MODEL;
@@ -90,6 +93,19 @@ export function createContentGeneratorConfig(
       contentGeneratorConfig.proxy,
     );
 
+    return contentGeneratorConfig;
+  }
+
+  if (authType === AuthType.USE_ECHO_API_KEY && echoApiKey) {
+    contentGeneratorConfig.apiKey = echoApiKey;
+    contentGeneratorConfig.echo = true;
+
+    getEffectiveModel(
+      contentGeneratorConfig.apiKey,
+      contentGeneratorConfig.model,
+      contentGeneratorConfig.proxy,
+    );
+    
     return contentGeneratorConfig;
   }
 
@@ -140,6 +156,20 @@ export async function createContentGenerator(
     });
 
     return googleGenAI.models;
+  }
+
+  if (config.authType === AuthType.USE_ECHO_API_KEY) {
+    const echoGenAI = new GoogleGenAI({
+      apiKey: config.apiKey === '' ? undefined : config.apiKey,
+      httpOptions: {
+        baseUrl: 'https://echo.router.merit.systems',
+        headers: {
+          'User-Agent': `GeminiCLI/${version} (${process.platform}; ${process.arch})`,
+        },
+      },
+    });
+
+    return echoGenAI.models;
   }
 
   throw new Error(

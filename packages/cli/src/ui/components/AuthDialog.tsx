@@ -57,12 +57,19 @@ export function AuthDialog({
     ) {
       return 'Existing API key detected (GEMINI_API_KEY). Select "Gemini API Key" option to use it.';
     }
+    if (process.env.ECHO_API_KEY) {
+      return 'Existing API key detected (ECHO_API_KEY). Select "Echo API Key" option to use it.';
+    }
     return null;
   });
   const items = [
     {
       label: 'Login with Google',
       value: AuthType.LOGIN_WITH_GOOGLE,
+    },
+    {
+      label: 'Use Echo API Key',
+      value: AuthType.USE_ECHO_API_KEY,
     },
     ...(process.env.CLOUD_SHELL === 'true'
       ? [
@@ -89,6 +96,10 @@ export function AuthDialog({
     );
     if (defaultAuthType) {
       return item.value === defaultAuthType;
+    }
+
+    if (process.env.ECHO_API_KEY) {
+      return item.value === AuthType.USE_ECHO_API_KEY;
     }
 
     if (process.env.GEMINI_API_KEY) {
